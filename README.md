@@ -17,7 +17,7 @@ This software analyses the landslide and flash flood event that hit Uvira
 ```
 ├── DATA/                  # input data (not included / see section 4)
 ├── src/                   # Python modules (io, hazard, rainfall, plotting, gui)
-|   └── io.py              # io
+|   └── io_utilis.py              # io
 |   └── hazard.py          # hazard
 |   └── rainfall.py        # rainfall
 |   └── plotting.py        # plotting
