@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 
 
 def save_map(array, title, output_path, cmap="viridis", cbar_label="",
-             vmin=None, vmax=None, dpi=600):
+             vmin=None, vmax=None, ticks=None, dpi=600, show=True):
     """Plot a 2D array with a colorbar and save it as an image (600 dpi default)."""
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -16,8 +16,9 @@ def save_map(array, title, output_path, cmap="viridis", cbar_label="",
     ax.set_title(title)
     ax.set_xlabel("Column (pixel)")
     ax.set_ylabel("Row (pixel)")
-    fig.colorbar(im, ax=ax, label=cbar_label)
+    fig.colorbar(im, ax=ax, label=cbar_label, ticks=ticks)
 
     fig.savefig(output_path, dpi=dpi, bbox_inches="tight")
-    plt.show()
+    if show:
+        plt.show()
     plt.close(fig)
