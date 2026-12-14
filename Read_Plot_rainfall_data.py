@@ -126,10 +126,10 @@ def rainfall_processing(hazmap, rain_folder):
 
 # input data: 
 
-rainfall_folder_path = r"data\Rainfall_images"
+rainfall_folder_path = r"uvira-hazard-analysis-mate\data\Rainfall_images"
 
 
-hazard_map_path = r"data\Natural_hazard_image\NH_EVENT_DETECTION.tif"
+hazard_map_path = r"uvira-hazard-analysis-mate\data\Natural_hazard_image\NH_EVENT_DETECTION.tif"
 
 
 # out put 
@@ -142,8 +142,29 @@ df_rainfall_mm = rainfall_processing(hazard_map, rainfall_folder_path)
 
     # Here plots the average rainfall in the area, over time.
 
-fig, ax = plt.subplots(figsize=(7,4))
 
+def plot_av_rainfall(x, y, color = "tab:blue", marker = True, title = "Averaged daily precipitation"):
+    fig, ax = plt.subplots(figsize=(7,4))
+    if marker == True:
+        ax.plot(x, y, marker = "o", linestyle = "-", color = color, linewidth = 1.5, markersize = 5, label="Average Precipitation")
+    else: 
+        ax.plot(x, y, linestyle = "-", color = color, linewidth = 1.5, label="Average Precipitation")
+    ax.set_title(title)
+    for i, j in zip(x, y):
+        ax.text(i, j+0.1, str(j), fontsize=9,ha='left')
+    ax.set_ylabel("Precipitation (mm)")
+    ax.set_xlabel("Time (days)")
+    ax.grid(True, linestyle="--", alpha=0.5)
+    fig.autofmt_xdate()
+    
+    plt.tight_layout()
+    plt.show()
+    return
+plot_av_rainfall(df_rainfall_mm["date"], df_rainfall_mm["average_precipitation"], "r", True, "Daily average precipitation")
+
+
+"""
+fig, ax = plt.subplots(figsize=(7,4))
 ax.plot(df_rainfall_mm["date"], df_rainfall_mm["average_precipitation"], marker="o", linestyle="-", color="tab:blue", linewidth=1.5, markersize=5, label="Mean_Precipitation")
 ax.set_title("AVERAGED DAILY PRECIPITATION")
 for i, j in zip(df_rainfall_mm["date"], df_rainfall_mm["average_precipitation"]):
@@ -154,3 +175,4 @@ ax.grid(True, linestyle="--", alpha=0.5)
 fig.autofmt_xdate()
 plt.tight_layout()
 plt.show()
+"""
