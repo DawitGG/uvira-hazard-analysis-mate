@@ -22,3 +22,5 @@ def save_map(array, title, output_path, cmap="viridis", cbar_label="",
     if show:
         plt.show()
     plt.close(fig)
+
+    

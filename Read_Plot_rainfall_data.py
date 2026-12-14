@@ -122,6 +122,24 @@ def rainfall_processing(hazmap, rain_folder):
     df_precipitation ["date"] = pd.to_datetime(df_precipitation["date"])
     return df_precipitation 
 
+
+def plot_av_rainfall(x, y, color = "tab:blue", marker = True, title = "Averaged daily precipitation"):
+    fig, ax = plt.subplots(figsize=(7,4))
+    if marker == True:
+        ax.plot(x, y, marker = "o", linestyle = "-", color = color, linewidth = 1.5, markersize = 5, label="Average Precipitation")
+    else: 
+        ax.plot(x, y, linestyle = "-", color = color, linewidth = 1.5, label="Average Precipitation")
+    ax.set_title(title)
+    for i, j in zip(x, y):
+        ax.text(i, j+0.1, str(j), fontsize=9,ha='left')
+    ax.set_ylabel("Precipitation (mm)")
+    ax.set_xlabel("Time (days)")
+    ax.grid(True, linestyle="--", alpha=0.5)
+    fig.autofmt_xdate()
+    plt.tight_layout()
+    plt.show()
+    return
+
 # Here starts the code
 
 # input data: 
@@ -143,23 +161,8 @@ df_rainfall_mm = rainfall_processing(hazard_map, rainfall_folder_path)
     # Here plots the average rainfall in the area, over time.
 
 
-def plot_av_rainfall(x, y, color = "tab:blue", marker = True, title = "Averaged daily precipitation"):
-    fig, ax = plt.subplots(figsize=(7,4))
-    if marker == True:
-        ax.plot(x, y, marker = "o", linestyle = "-", color = color, linewidth = 1.5, markersize = 5, label="Average Precipitation")
-    else: 
-        ax.plot(x, y, linestyle = "-", color = color, linewidth = 1.5, label="Average Precipitation")
-    ax.set_title(title)
-    for i, j in zip(x, y):
-        ax.text(i, j+0.1, str(j), fontsize=9,ha='left')
-    ax.set_ylabel("Precipitation (mm)")
-    ax.set_xlabel("Time (days)")
-    ax.grid(True, linestyle="--", alpha=0.5)
-    fig.autofmt_xdate()
-    
-    plt.tight_layout()
-    plt.show()
-    return
+
+
 plot_av_rainfall(df_rainfall_mm["date"], df_rainfall_mm["average_precipitation"], "r", True, "Daily average precipitation")
 
 
