@@ -3,6 +3,9 @@
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from matplotlib.colors import ListedColormap
+from matplotlib.patches import Patch
+
 
 
 def save_map(array, title, output_path, cmap="viridis", cbar_label="",
