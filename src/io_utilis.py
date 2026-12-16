@@ -42,29 +42,14 @@ def find_tif(folder, keyword=None):
 def load_raster(path, nodata_to_nan=False):
     """Read band 1 of a raster as a numpy array.
     
-        Parameters
-        ----------
-        path : str or Path
-            Path to the raster file.
-        nodata_to_nan : bool, default False
-            If True and the file declares a nodata value, those pixels become NaN
-            (the array is converted to float32). Leave False to keep the original
-            dtype, for example integer stream-order values.
-    
-        Returns
-        -------
-        array : np.ndarray
-            2D array of pixel values.
-        profile : dict
-            Raster metadata (nodata value, dtype, CRS, transform, ...).
+         If nodata_to_nan is True and the file declares a nodata value, those
+    pixels become NaN (the array is converted to float32).
     """
     with rasterio.open(path) as src:
         array = src.read(1)
-        profile = src.profile
-
-    nodata = profile.get("nodata")
+        nodata = src.nodata
     if nodata_to_nan and nodata is not None:
         array = array.astype("float32")
         array[array == nodata] = np.nan
 
-    return array, profile
+    return array
