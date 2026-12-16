@@ -43,9 +43,9 @@ def calculate_rainfall_statistics(rainfall_df, x_days, start_date, period="prior
             f"{start_date.date()} to {end_date.date()}."
         )
     
-    print(f"Selected values: {selected}")
-    print(f"Selected values: {values}")
-    print(f"Number of selected values: {len(values)}")
+    # print(f"Selected values: {selected}")
+    # print(f"Selected values: {values}")
+    # print(f"Number of selected values: {len(values)}")
 
     # return the statistics as a dictionary
     return {"start_date": start_date.date().isoformat(),
@@ -60,13 +60,13 @@ start_date = input("Enter the start date (YYYY-MM-DD): ")
 period = input("Enter the period ('prior' or 'post'): ")
 
 rainfall_stats = calculate_rainfall_statistics(load_rainfall_data(), x_days, start_date, period)
-print(f"Rainfall statistics for {x_days} days {period} {start_date}:")
-print(f"Start date: {rainfall_stats['start_date']}")
-print(f"End date: {rainfall_stats['end_date']}")
-print(f"Average: {rainfall_stats['average']}")
-print(f"Median: {rainfall_stats['median']}")
-print(f"Maximum: {rainfall_stats['max']}")
-print(f"Sum: {rainfall_stats['sum']}")
+# print(f"Rainfall statistics for {x_days} days {period} {start_date}:")
+# print(f"Start date: {rainfall_stats['start_date']}")
+# print(f"End date: {rainfall_stats['end_date']}")
+# print(f"Average: {rainfall_stats['average']}")
+# print(f"Median: {rainfall_stats['median']}")
+# print(f"Maximum: {rainfall_stats['max']}")
+# print(f"Sum: {rainfall_stats['sum']}")
 
 def export_event_statistics_to_csv(rainfall_df, event_date="2020-04-17", output_path="event_rainfall_statistics.csv"):
 
@@ -90,10 +90,16 @@ def export_event_statistics_to_csv(rainfall_df, event_date="2020-04-17", output_
                 "sum": stats["sum"]
             })
     
-    print(f"first row: {rows[0]}")
-    print(f"second row: {rows[1]}")
-    print(f"third row: {rows[2]}")
+    # print(f"first row: {rows[0]}")
+    # print(f"second row: {rows[1]}")
+    # print(f"third row: {rows[2]}")
     
     
 
 export_event_statistics_to_csv(load_rainfall_data(), event_date="2020-04-17")
+
+
+if __name__ == "__main__":
+    # Run task 9 with the rainfall data from task 7.
+    rainfall_df = load_rainfall_data()
+    export_event_statistics_to_csv(rainfall_df)
