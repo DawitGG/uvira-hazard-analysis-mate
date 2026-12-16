@@ -59,7 +59,18 @@ def export_event_statistics_to_csv(rainfall_df, event_date="2020-04-17", output_
         for x_days in (1, 2, 3):
             stats = calculate_rainfall_statistics(rainfall_df, x_days,event_date, period)
 
-            rows.append([event_date, period, x_days, stats["start_date"], stats["end_date"], stats["average"], stats["median"], stats["max"], stats["sum"]])
+            # append a dictionary with the statistics to the rows list
+            rows.append({
+                "event_date": event_date,
+                "period": period,
+                "days": x_days,
+                "start_date": stats["start_date"],
+                "end_date": stats["end_date"],
+                "average": stats["average"],
+                "median": stats["median"],
+                "max": stats["max"],
+                "sum": stats["sum"]
+            })
     
     print(f"first row: {rows[0]}")
     print(f"second row: {rows[1]}")
