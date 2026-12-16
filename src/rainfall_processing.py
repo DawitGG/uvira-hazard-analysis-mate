@@ -17,7 +17,10 @@ def rainfall_processing(hazmap, rain_folder):
         date_str = filename.split("_")[0]                                      #We know the firs column is the date before the underscore, so we slit the string before the underscore
 
         rain_grid= load_raster(filepath)                                       #Runs the function that loads the .tif files. 
-
+       
+        if rain_grid.shape != hazmap.shape:
+            raise ValueError(f"Shape mismatch in {filename}: NH = {hazmap.shape} vs precip. = {rain_grid.shape} array")
+       
         # Compare the hazard Map with the rainfall map. If a NH cell is NaN, then the masked rainfall map will consider that cell also NaN even though it has a value.
         masked_rain =np.where(np.isnan(hazmap), np.nan, rain_grid)              
 
@@ -32,12 +35,12 @@ def rainfall_processing(hazmap, rain_folder):
     df_precipitation ["date"] = pd.to_datetime(df_precipitation["date"], format = "mixed", dayfirst = True)
     return df_precipitation 
 
-# Plots the average precipitation over time
+#Plots the average precipitation over time
 
-def plot_av_rainfall(x, y, color = "tab:blue", marker = True, title = "Averaged daily precipitation", print_values = False): 
+def plot_av_rainfall(x, y, color = "tab:blue", marker = True, title = "Daily averaged precipitation", print_values = False): 
     fig, ax = plt.subplots(figsize=(7,4))
     if marker == True:
-        ax.plot(x, y, marker = "o", linestyle = "-", color = color, linewidth = 1.5, markersize = 5, label="Average Precipitation")
+        ax.plot(x, y, marker = "o", linestyle = "-", color = color, linewidth = 1.5, markersize = 5, label="Averaged Precipitation")
     else: 
         ax.plot(x, y, linestyle = "-", color = color, linewidth = 1.5, label="Average Precipitation")
     ax.set_title(title)
