@@ -28,7 +28,6 @@ def read_rainfall_rasterio(filepath):
             nodata_count = int(np.isnan(rainfall_data).sum())           #np.isnan()return a bolean array indicating where the values are NaN, and then we sum the boolean array to get the count of NaN values
             valid_pixels = total_pixels-nodata_count                    #How many pixels have actual Precip. information 
             nodata_pct = round((nodata_count/total_pixels)*100, 3)      #Percentage of pixels with no data value
-
             stats = {
                   "file" : os.path.basename(filepath),                #Saves a library with stadistics information about the precipitation data 
                   "number_of_bands": src.count,
@@ -67,7 +66,7 @@ def read_hazmap_rasterio(filepath):
             nodata_count = int(np.isnan(hazard_map).sum())              #np.isnan()return a bolean array indicating where the values are NaN, and then we sum the boolean array to get the count of NaN values
             valid_pixels = total_pixels-nodata_count                    #How many pixels have actual hazard information 
             nodata_pct = round((nodata_count/total_pixels)*100, 3)      #Percentage of pixels with no data value
-
+            #print("\n", f"Processed rainfall data for {date_str} {stats}")
             stats = {
                   "file" : os.path.basename(filepath),                #Saves a library with stadistics information about the hazard data 
                   "number_of_bands": src.count,
@@ -92,7 +91,6 @@ def read_hazmap_rasterio(filepath):
 def rainfall_processing(hazmap, rain_folder):
     #First we scan the rainfall folder for all .tif files 
     tif_files = sorted(glob.glob(os.path.join(rain_folder, "*.tif")))
-    #rainfall_grids = {} #Stores all the masked 2D rainfall array for each date             #Ask the professor or TA if it is recomendable to save al rains, if it is not we can just delete this line
     records = [] #Stores all teh summary of stadistics (average rain, max, min)
     for filepath in tif_files:
         #First, I want to save the date of each file that is in the name of it file: Year-Month-day
@@ -103,21 +101,16 @@ def rainfall_processing(hazmap, rain_folder):
         # We run the function for reading the raindata
         rain_grid, stats = read_rainfall_rasterio(filepath)
 
-        print("\n", f"Processed rainfall data for {date_str} {stats}")
-
         masked_rain =np.where(np.isnan(hazmap), np.nan, rain_grid)  #Mask the rainfall data with the hazard data, if there is a hazard, we keep the rainfall value, if not we set it to NaN
 
         #Save the rainfall grid for each date in a dictionary. Again not necessary, but useful for later information required
-        #rainfall_grids[date_str] = masked_rain                                         #Ask the professor or TA if it is recomendable to save al rains, if it is not we can just delete this line
-
         records.append({
             "date": date_str,
             "average_precipitation": round(float(np.nanmean(masked_rain)),2),
             "max_precipitation": round(float(np.nanmax(masked_rain)),2),
             "min_precipitation":round(float(np.nanmin(masked_rain)),2)
         })
-
-    #We save the records in a pandas dataframe to later manage the to plot
+    #We save the records in a pandas dataframe to later manage the data
     df_precipitation = pd.DataFrame(records)
     df_precipitation ["date"] = pd.to_datetime(df_precipitation["date"])
     return df_precipitation 
@@ -165,17 +158,3 @@ df_rainfall_mm = rainfall_processing(hazard_map, rainfall_folder_path)
 
 plot_av_rainfall(df_rainfall_mm["date"], df_rainfall_mm["average_precipitation"], "r", True, "Daily average precipitation")
 
-
-"""
-fig, ax = plt.subplots(figsize=(7,4))
-ax.plot(df_rainfall_mm["date"], df_rainfall_mm["average_precipitation"], marker="o", linestyle="-", color="tab:blue", linewidth=1.5, markersize=5, label="Mean_Precipitation")
-ax.set_title("AVERAGED DAILY PRECIPITATION")
-for i, j in zip(df_rainfall_mm["date"], df_rainfall_mm["average_precipitation"]):
-     ax.text(i, j+0.1, str(j), fontsize=9,ha='left')
-ax.set_ylabel("Precipitation (mm)")
-ax.set_xlabel("Time (days)")
-ax.grid(True, linestyle="--", alpha=0.5)
-fig.autofmt_xdate()
-plt.tight_layout()
-plt.show()
-"""
