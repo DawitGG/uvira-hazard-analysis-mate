@@ -75,7 +75,17 @@ def export_event_statistics_to_csv(rainfall_df, event_date="2020-04-17", output_
     print(f"first row: {rows[0]}")
     print(f"second row: {rows[1]}")
     print(f"third row: {rows[2]}")
+
+    # save the rows to a CSV file
+    output_path = Path(output_path)
+    # create the parent directory if it doesn't exist
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    # save the rows to a CSV file
+    pd.DataFrame(rows).to_csv(output_path, index=False) 
     
+    print(f"Rainfall statistics exported to {output_path}")
+
+    return output_path  # return the output path for verification
     
 
 export_event_statistics_to_csv(load_rainfall_data(), event_date="2020-04-17")
