@@ -29,6 +29,7 @@ def calculate_rainfall_statistics(rainfall_df, x_days, start_date, period="prior
     print(f"Selected values: {values}")
     print(f"Number of selected values: {len(values)}")
 
+    # return the statistics as a dictionary
     return {"start_date": start_date.date().isoformat(),
             "end_date": end_date.date().isoformat(),
             "average": round(float(values.mean()), 2),
@@ -51,9 +52,19 @@ print(f"Sum: {rainfall_stats['sum']}")
 
 def export_event_statistics_to_csv(rainfall_df, event_date="2020-04-17", output_path="event_rainfall_statistics.csv"):
 
+    # a list to hold the rows of the CSV file
     rows = []
-    rows.append(["event_date","period", "days", "start_date", "end_date", "average", "median", "max", "sum"])
-    print(f"Exporting rainfall statistics for event date {event_date} to {output_path}...")
-    print(f"({rows}))")
+
+    for period in ("prior", "post"):
+        for x_days in (1, 2, 3):
+            stats = calculate_rainfall_statistics(rainfall_df, x_days,event_date, period)
+
+            rows.append([event_date, period, x_days, stats["start_date"], stats["end_date"], stats["average"], stats["median"], stats["max"], stats["sum"]])
+    
+    print(f"first row: {rows[0]}")
+    print(f"second row: {rows[1]}")
+    print(f"third row: {rows[2]}")
+    
+    
 
 export_event_statistics_to_csv(load_rainfall_data(), event_date="2020-04-17")
