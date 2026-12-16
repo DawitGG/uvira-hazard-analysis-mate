@@ -49,5 +49,11 @@ print(f"Median: {rainfall_stats['median']}")
 print(f"Maximum: {rainfall_stats['max']}")
 print(f"Sum: {rainfall_stats['sum']}")
 
-def export_event_statistics_to_csv():
-    print("Exporting event statistics to CSV...")
+def export_event_statistics_to_csv(rainfall_df, event_date="2020-04-17", output_path="event_rainfall_statistics.csv"):
+
+    rows = []
+    rows.append(["event_date","period", "days", "start_date", "end_date", "average", "median", "max", "sum"])
+    print(f"Exporting rainfall statistics for event date {event_date} to {output_path}...")
+    print(f"({rows}))")
+
+export_event_statistics_to_csv(load_rainfall_data(), event_date="2020-04-17")
