@@ -89,6 +89,13 @@ def export_event_statistics_to_csv(rainfall_df, event_date="2020-04-17", output_
                 "max": stats["max"],
                 "sum": stats["sum"]
             })
+            
+    # convert the rows list to a DataFrame and save it as a CSV file
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(rows).to_csv(output_path, index=False)
+    return output_path
+    
     
     # print(f"first row: {rows[0]}")
     # print(f"second row: {rows[1]}")
