@@ -1,29 +1,19 @@
 # Importing the libraries
 import os
 import numpy as np
-import rasterio 
 import glob
 import pandas as pd
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 from io_utilis import load_raster
-#Create all the functions: 
-    #This functions analyses the precipitaitons map and returns the rainfall maps without the NoData with NaN values, also gives some stadistics from the data.
-
-
-
-    #This function, based on a HAZARD MAP (liek teh one obtained with the as function) and a FOLDER FILE containing all the data from precipitaion (well organized data, with proper names),
-    # reads all the .tif files, analyzes them and with the function read_rainfall_rasterio, extracts the precipitaiton for each of them, also gives some stadistics. 
-    # Finally compares it with the cells with data values of the NH map, and returns a table with the dates, average precipitation, maximun and minimun. Note: Does not take into account cells from the NH map with NaN values. 
-
 
 def rainfall_processing(hazmap, rain_folder):
     #First we scan the rainfall folder for all .tif files 
     tif_files = sorted(glob.glob(os.path.join(rain_folder, "*.tif")))
-    #rainfall_grids = {} #Stores all the masked 2D rainfall array for each date             #Ask the professor or TA if it is recomendable to save al rains, if it is not we can just delete this line
-    records = [] #Stores all teh summary of stadistics (average rain, max, min)
+    records = []                                                                             #Stores all teh summary of stadistics (average rain, max, min)
     for filepath in tif_files:
         #First, I want to save the date of each file that is in the name of it file: Year-Month-day
+        
         filename = os.path.basename(filepath)
         date_str = filename.split("_")[0] #We know the firs column is the date before the underscore, so we slit the string before the underscore
         year, month, day = date_str.split("-") #We split again the date from before to have the exact year, month and date. Not exactly necessary
@@ -72,9 +62,5 @@ def load_rainfall_data():
     hazard_map = load_raster(hazard_map_path)
     return rainfall_processing(hazard_map, rainfall_folder_path)
 
-df_rainfall_mm = load_rainfall_data()
 
-try1 = load_raster(r"uvira-hazard-analysis-mate\data\Rainfall_images\2020-04-13_RAINFALL.tif", True)
-
-plot_av_rainfall(df_rainfall_mm["date"], df_rainfall_mm["average_precipitation"], "r", True, "Daily average precipitation")
 
