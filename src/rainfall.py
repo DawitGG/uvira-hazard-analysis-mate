@@ -3,6 +3,16 @@ from pathlib import Path
 from Read_Plot_rainfall_data import load_rainfall_data
 
 def calculate_rainfall_statistics(rainfall_df, x_days, start_date, period="prior"):
+    # validate the x_days is integer and greater than 0
+    if not isinstance(x_days, int) or isinstance(x_days, bool) or x_days < 1:
+        raise ValueError("x_days must be a positive integer.")
+
+
+    # validate the period is either 'prior' or 'post'
+    period = period.lower()
+    if period not in ("prior", "post"):
+        raise ValueError("period must be 'prior' or 'post'.")
+
     # copy the rainfall dataframe to avoid modifying the original data
     data = rainfall_df.copy()
     # convert the date column to datetime format
@@ -25,6 +35,14 @@ def calculate_rainfall_statistics(rainfall_df, x_days, start_date, period="prior
     selected = data[(data["date"] >= start_date) & (data["date"] <= end_date)]
     # Drop any rows with missing values in the average_precipitation column
     values = selected["average_precipitation"].dropna()
+
+    # validate that the number of selected values matches the expected number of days
+    if len(values) != x_days:
+        raise ValueError(
+            f"Could not find {x_days} rainfall days from "
+            f"{start_date.date()} to {end_date.date()}."
+        )
+    
     print(f"Selected values: {selected}")
     print(f"Selected values: {values}")
     print(f"Number of selected values: {len(values)}")
