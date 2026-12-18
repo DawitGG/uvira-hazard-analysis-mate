@@ -5,11 +5,12 @@ import glob
 import pandas as pd
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
+from pathlib import Path
 from io_utilis import load_raster
 
-def rainfall_processing(hazmap, rain_folder):
+def rainfall_processing(hazard_map, rainfall_dir):
     # First we scan the rainfall folder for all .tif files 
-    tif_files = sorted(glob.glob(os.path.join(rain_folder, "*.tif")))
+    tif_files = sorted(glob.glob(os.path.join(rainfall_dir, "*.tif")))
     records = []                                                               #Stores all the final outcomes (average rain, max, min)
     for filepath in tif_files:
         # Save the date of each file that is in the name of it file: Year-Month-day
@@ -18,11 +19,11 @@ def rainfall_processing(hazmap, rain_folder):
 
         rain_grid= load_raster(filepath)                                       #Runs the function that loads the .tif files. 
        
-        if rain_grid.shape != hazmap.shape:
-            raise ValueError(f"Shape mismatch in {filename}: NH = {hazmap.shape} vs precip. = {rain_grid.shape} array")
+        if rain_grid.shape != hazard_map.shape:
+            raise ValueError(f"Shape mismatch in {filename}: NH = {hazard_map.shape} vs precip. = {rain_grid.shape} array")
        
         # Compare the hazard Map with the rainfall map. If a NH cell is NaN, then the masked rainfall map will consider that cell also NaN even though it has a value.
-        masked_rain =np.where(np.isnan(hazmap), np.nan, rain_grid)              
+        masked_rain =np.where(np.isnan(hazard_map), np.nan, rain_grid)              
 
         records.append({
             "date": date_str,
@@ -55,6 +56,112 @@ def plot_av_rainfall(x, y, color = "tab:blue", marker = True, title = "Daily ave
     plt.show()
     return
 
+def calculate_rainfall_statistics(rainfall_df, x_days, start_date, period="prior"):
+    # validate the x_days is integer and greater than 0
+    if not isinstance(x_days, int) or isinstance(x_days, bool) or x_days < 1:
+        raise ValueError("x_days must be a positive integer.")
 
 
+    # validate the period is either 'prior' or 'post'
+    period = period.lower()
+    if period not in ("prior", "post"):
+        raise ValueError("period must be 'prior' or 'post'.")
 
+    # copy the rainfall dataframe to avoid modifying the original data
+    data = rainfall_df.copy()
+    # convert the date column to datetime format
+    data["date"] = pd.to_datetime(data["date"])
+    # convert the start date to datetime format
+    start_date = pd.to_datetime(start_date)
+    
+    # The starting date is the end of the prior period and is included.
+    if period == "prior":    
+        end_date = start_date
+        start_date = end_date - pd.Timedelta(days=x_days - 1)
+        print(f"start_date: {start_date}, end_date: {end_date}")
+    # if the period is post don't include the selected date, the starting date becomes the next date
+    elif period == "post":
+        start_date = start_date + pd.Timedelta(days=1)
+        end_date = start_date + pd.Timedelta(days=x_days - 1)
+        print(f"start_date: {start_date}, end_date: {end_date}")
+    else:
+        raise ValueError("period must be either 'prior' or 'post'")
+
+    # Select the rows in the specified date range
+    selected = data[(data["date"] >= start_date) & (data["date"] <= end_date)]
+    # Drop any rows with missing values in the average_precipitation column
+    values = selected["average_precipitation"].dropna()
+
+    # validate that the number of selected values matches the expected number of days
+    if len(values) != x_days:
+        raise ValueError(
+            f"Could not find {x_days} rainfall days from "
+            f"{start_date.date()} to {end_date.date()}."
+        )
+    
+    # print(f"Selected values: {selected}")
+    # print(f"Selected values: {values}")
+    # print(f"Number of selected values: {len(values)}")
+
+    # return the statistics as a dictionary
+    return {"start_date": start_date.date().isoformat(),
+            "end_date": end_date.date().isoformat(),
+            "average": round(float(values.mean()), 2),
+            "median": round(float(values.median()), 2),
+            "max": round(float(values.max()), 2),
+            "sum": round(float(values.sum()), 2)}
+
+
+def main(hazard_map, rainfall_dir):
+    x_days = int(input("Enter the number of days for rainfall statistics (X): "))
+    start_date = input("Enter the start date (YYYY-MM-DD): ")
+    period = input("Enter the period ('prior' or 'post'): ")
+
+    return calculate_rainfall_statistics(
+        rainfall_processing(hazard_map, rainfall_dir), x_days, start_date, period
+    )
+
+# hazard_map = load_raster(r"data\Natural_hazard_image\NH_EVENT_DETECTION.tif")
+# rainfall_dir = r"data\Rainfall_images"
+
+# rainfall_statistics = main(hazard_map, rainfall_dir)
+# print("Rainfall statistics calculated successfully.")
+# print(f"Start date: {rainfall_statistics['start_date']}")
+# print(f"End date: {rainfall_statistics['end_date']}")
+# print(f"Average: {rainfall_statistics['average']}")
+# print(f"Median: {rainfall_statistics['median']}")
+# print(f"Maximum: {rainfall_statistics['max']}")
+# print(f"Sum: {rainfall_statistics['sum']}")
+
+def export_event_statistics_to_csv(rainfall_df, event_date="2020-04-17", output_path="outputs/event_rainfall_statistics.csv"):
+
+    # a list to hold the rows of the CSV file
+    rows = []
+
+    for period in ("prior", "post"):
+        for x_days in (1, 2, 3):
+            stats = calculate_rainfall_statistics(rainfall_df, x_days,event_date, period)
+
+            # append a dictionary with the statistics to the rows list
+            rows.append({
+                "event_date": event_date,
+                "period": period,
+                "days": x_days,
+                "start_date": stats["start_date"],
+                "end_date": stats["end_date"],
+                "average": stats["average"],
+                "median": stats["median"],
+                "max": stats["max"],
+                "sum": stats["sum"]
+            })
+            
+    # convert the rows list to a DataFrame and save it as a CSV file on outputs folder
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(rows).to_csv(output_path, index=False)
+    return output_path
+    
+    
+    # print(f"first row: {rows[0]}")
+    # print(f"second row: {rows[1]}")
+    # print(f"third row: {rows[2]}")
