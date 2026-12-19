@@ -18,18 +18,12 @@ def rainfall_processing(hazard_map, rainfall_dir):
         date_str = filename.split("_")[0]                                      #We know the firs column is the date before the underscore, so we slit the string before the underscore
 
         rain_grid= load_raster(filepath)                                       #Runs the function that loads the .tif files. 
-       
-        if rain_grid.shape != hazard_map.shape:
-            raise ValueError(f"Shape mismatch in {filename}: NH = {hazard_map.shape} vs precip. = {rain_grid.shape} array")
-       
-        # Compare the hazard Map with the rainfall map. If a NH cell is NaN, then the masked rainfall map will consider that cell also NaN even though it has a value.
-        masked_rain =np.where(np.isnan(hazard_map), np.nan, rain_grid)              
-
+            
         records.append({
             "date": date_str,
-            "average_precipitation": round(float(np.nanmean(masked_rain)),2),
-            "max_precipitation": round(float(np.nanmax(masked_rain)),2),
-            "min_precipitation":round(float(np.nanmin(masked_rain)),2)
+            "average_precipitation": round(float(np.nanmean(rain_grid)),2),
+            "max_precipitation": round(float(np.nanmax(rain_grid)),2),
+            "min_precipitation":round(float(np.nanmin(rain_grid)),2)
         })
 
     df_precipitation = pd.DataFrame(records)                                    #Save the records in a pandas dataframe to later manage the to plot
