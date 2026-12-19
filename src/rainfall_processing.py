@@ -132,28 +132,39 @@ def export_event_statistics_to_csv(rainfall_df, event_date="2020-04-17", output_
     # a list to hold the rows of the CSV file
     rows = []
 
-    for period in ("prior", "post"):
-        for x_days in (1, 2, 3):
-            stats = calculate_rainfall_statistics(rainfall_df, x_days,event_date, period)
+    combinations = [
+    ("prior", 1),
+    ("prior", 2),
+    ("prior", 3),
+    ("post", 1),
+    ("post", 2),
+    ("post", 3)
+]
 
-            # append a dictionary with the statistics to the rows list
-            rows.append({
-                "event_date": event_date,
-                "period": period,
-                "days": x_days,
-                "start_date": stats["start_date"],
-                "end_date": stats["end_date"],
-                "average": stats["average"],
-                "median": stats["median"],
-                "max": stats["max"],
-                "sum": stats["sum"]
-            })
+    for period, x_days in combinations:
+
+        stats = calculate_rainfall_statistics(
+            rainfall_df, x_days, event_date, period
+        )
+
+        rows.append({
+            "event_date": event_date,
+            "period": period,
+            "days": x_days,
+            "start_date": stats["start_date"],
+            "end_date": stats["end_date"],
+            "average": stats["average"],
+            "median": stats["median"],
+            "max": stats["max"],
+            "sum": stats["sum"]
+        })
             
     # convert the rows list to a DataFrame and save it as a CSV file on outputs folder
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(rows).to_csv(output_path, index=False)
     return output_path
+    
     
     
     # print(f"first row: {rows[0]}")
