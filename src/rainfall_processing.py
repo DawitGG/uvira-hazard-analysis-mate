@@ -109,14 +109,14 @@ def calculate_rainfall_statistics(rainfall_df, x_days, start_date, period="prior
             "sum": round(float(values.sum()), 2)}
 
 
-def main(hazard_map, rainfall_dir):
-    x_days = int(input("Enter the number of days for rainfall statistics (X): "))
-    start_date = input("Enter the start date (YYYY-MM-DD): ")
-    period = input("Enter the period ('prior' or 'post'): ")
+# def main(rainfall_dir):
+#    x_days = int(input("Enter the number of days for rainfall statistics (X): "))
+#    start_date = input("Enter the start date (YYYY-MM-DD): ")
+#    period = input("Enter the period ('prior' or 'post'): ")
 
-    return calculate_rainfall_statistics(
-        rainfall_processing(hazard_map, rainfall_dir), x_days, start_date, period
-    )
+#    return calculate_rainfall_statistics(
+#        rainfall_processing(rainfall_dir), x_days, start_date, period
+#    )
 
 # hazard_map = load_raster(r"data\Natural_hazard_image\NH_EVENT_DETECTION.tif")
 # rainfall_dir = r"data\Rainfall_images"
