@@ -8,9 +8,12 @@ import matplotlib.pyplot as plt
 from pathlib import Path
 from io_utilis import load_raster
 
-def rainfall_processing(hazard_map, rainfall_dir):
+def rainfall_processing(rainfall_dir):
     # First we scan the rainfall folder for all .tif files 
     tif_files = sorted(glob.glob(os.path.join(rainfall_dir, "*.tif")))
+    if not tif_files:
+        raise FileNotFoundError ("The provided path does not contain any .tif files")   #File not found error if no tifs have been collected from the folder direction
+    
     records = []                                                               #Stores all the final outcomes (average rain, max, min)
     for filepath in tif_files:
         # Save the date of each file that is in the name of it file: Year-Month-day
