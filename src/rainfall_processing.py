@@ -172,6 +172,7 @@ def export_event_statistics_to_csv(rainfall_df, event_date="2020-04-17", output_
     # a list to hold the rows of the CSV file
     rows = []
 
+    # a list to hold the period and days combinations to loop through all of them
     combinations = [
     ("prior", 1),
     ("prior", 2),
