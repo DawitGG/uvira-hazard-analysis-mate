@@ -15,7 +15,7 @@ matplotlib.use("TkAgg")  # open the maps in Tkinter windows, like the rest of th
 
 from hazard_mapping import make_binary_map, count_area, classify_hazards
 from io_utilis import find_tif, load_raster
-from plotting import plot_binary_map
+from plotting import save_map, plot_binary_map
 from rainfall_processing import (rainfall_processing, plot_av_rainfall, calculate_rainfall_statistics, export_event_statistics_to_csv,)
 
 class HazardAnalysisGUI:
@@ -47,8 +47,20 @@ class HazardAnalysisGUI:
     def _build_layout(self):
         pad = {"padx": 6, "pady": 4}
 
+        # --- 1. Folders ---
+        folders = tk.LabelFrame(self.root, text="1. Folders", padx=8, pady=6)
+        folders.pack(fill="x", padx=10, pady=6) 
+
+        tk.Label(folders, text="Data folder:").grid(row=0, column=0, sticky="w", **pad)
+        tk.Entry(folders, textvariable=self.data_dir , width=48).grid(row=0, column=1, **pad)
+        tk.Button(folders, text="Browse...", command=self._browse_data).grid(row=0, column=2, **pad)
+
+        tk.Label(folders,text="Output folder").grid(row=1, column=0, sticky="w", **pad)        
+        tk.Entry(folders,textvariable=self.output_dir, width=48).grid(row=1, column=1, **pad)
+        tk.Button(folders,text="Browse...", command=self._browse_output).grid(row=1, column= 2, **pad)
+
         # --- 2. Hazard Mapping (Tasks 3-5) ---
-        hazard = tk.LabelFrame(self.root, text="2. Hazard Mapping (Tasks 3-5)", padx=8, pady=6)
+        hazard = tk.LabelFrame(self.root, text="2. Hazard Mapping (Tasks 1-5)", padx=8, pady=6)
         hazard.pack(fill="x", padx=10, pady=6)
 
         # One row per setting: name, input box, short explanation
@@ -66,10 +78,12 @@ class HazardAnalysisGUI:
 
         hazard_buttons = tk.Frame(hazard)
         hazard_buttons.grid(row=len(settings), column=0, columnspan=3, pady=(8, 2))
-        tk.Button(hazard_buttons, text="Task 3: Affected Area Map", width=28,
-                  command=self.run_binary_map).pack(side="left", padx=6)
-        tk.Button(hazard_buttons, text="Tasks 4-5: Landslide & Flood Maps", width=30,
-                  command=self.run_landslide_flood_maps).pack(side="left", padx=6)
+        tk.Button(hazard_buttons, text="Task 1-2: Export Slope and\n Stream network maps (600 dpi) ", width=28,
+                  command=self.run_surface_maps).pack(side="left", padx=4)
+        tk.Button(hazard_buttons, text="Task 3: \nAffected Area Map", width=20,
+                  command=self.run_binary_map).pack(side="left", padx=4)
+        tk.Button(hazard_buttons, text="Tasks 4-5: \nLandslide & Flood Maps", width=26,
+                  command=self.run_landslide_flood_maps).pack(side="left", padx=4)
 
         # --- 3. Rainfall Analysis (Tasks 6-9) ---
         rain = tk.LabelFrame(self.root, text="3. Rainfall Analysis (Tasks 6-9)", padx=8, pady=6)
@@ -105,12 +119,25 @@ class HazardAnalysisGUI:
 
         self.log("Ready. Choose your folders and click any button to run.")
 
-    def log(self, message):
-        self.log_box.configure(state="normal")
-        self.log_box.insert("end", message + "\n")
-        self.log_box.see("end")
-        self.log_box.configure(state="disabled")
-        self.root.update_idletasks()
+    # --- Hazard mapping (Tasks 1-2) ---
+    def run_surface_maps(self):
+        try:
+            land_dir = Path(self.data_dir.get()) / "Land_Surface_data" 
+            out_dir = Path(self.output_dir.get())
+
+            slope_path = find_tif(land_dir, keyword="slope")
+            stream_path = find_tif(land_dir, keyword="stream")
+
+            slope = load_raster(slope_path)
+            stream = load_raster(stream_path)
+
+            save_map(slope,"Slope Map", out_dir / "slope.png", cmap="terrain", cbar_label="Slope", show=True) 
+            save_map(stream,"Stream Network Map", out_dir / "stream_network.png", cmap="Blues", cbar_label="Stream order", show=True)
+            self.log(f"Saved slope.png and stream_network.png (600 dpi) to {out_dir}")
+
+        except Exception as exc:
+            self.log(f"Error: {exc}")
+            messagebox.showerror("Task 1-2", str(exc))
 
     # --- Hazard mapping (Tasks 3-5) ---
     def _read_number(self, variable, name, number_type=float):
@@ -204,7 +231,25 @@ class HazardAnalysisGUI:
         out_path = Path(self.output_dir.get()) / "event_rainfall_statistics.csv"
         saved = export_event_statistics_to_csv(df, event_date=date, output_path=str(out_path))
         self.log(f"Exported X=1,2,3 prior & post statistics to:\n  {saved}")
-        
+
+    # --- Helpers ---
+    def _browse_data(self):
+        folder = filedialog.askdirectory(initialdir=self.data_dir.get())
+        if folder:
+            self.data_dir.set(folder)
+
+    def _browse_output(self):
+        folder = filedialog.askdirectory(initialdir=self.output_dir.get())
+        if folder:
+            self.output_dir.set(folder)
+
+    def log(self, message):
+        self.log_box.configure(state="normal")
+        self.log_box.insert("end", message + "\n")
+        self.log_box.see("end")
+        self.log_box.configure(state="disabled")
+        self.root.update_idletasks()
+
 
 
 if __name__ == "__main__":
