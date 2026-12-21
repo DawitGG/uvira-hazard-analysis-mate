@@ -54,6 +54,25 @@ def plot_av_rainfall(x, y, color = "tab:blue", marker = True, title = "Daily ave
     return
 
 def calculate_rainfall_statistics(rainfall_df, x_days, start_date, period="prior"):
+    """Calculate rainfall statistics for a period around a start date.
+
+    Args:
+        rainfall_df (pandas.DataFrame): Rainfall data containing ``date`` and
+            ``average_precipitation`` columns.
+        x_days (int): Number of days to include in the selected period.
+        start_date (str or datetime-like): Date from which the period is
+            calculated.
+        period (str): ``"prior"`` to include the start date and the preceding
+            days, or ``"post"`` to include the days after the start date.
+
+    Returns:
+        dict: The selected period's start and end dates, average, median,
+        maximum, and sum of average precipitation.
+
+    Raises:
+        ValueError: If ``x_days`` is not a positive integer, ``period`` is
+            invalid, or the expected number of rainfall days is unavailable.
+    """
     # validate the x_days is integer and greater than 0
     if not isinstance(x_days, int) or isinstance(x_days, bool) or x_days < 1:
         raise ValueError("x_days must be a positive integer.")
