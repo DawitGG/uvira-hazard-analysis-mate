@@ -54,6 +54,25 @@ def plot_av_rainfall(x, y, color = "tab:blue", marker = True, title = "Daily ave
     return
 
 def calculate_rainfall_statistics(rainfall_df, x_days, start_date, period="prior"):
+    """Calculate rainfall statistics for a period around a start date.
+
+    Args:
+        rainfall_df (pandas.DataFrame): Rainfall data containing ``date`` and
+            ``average_precipitation`` columns.
+        x_days (int): Number of days to include in the selected period.
+        start_date (str or datetime-like): Date from which the period is
+            calculated.
+        period (str): ``"prior"`` to include the start date and the preceding
+            days, or ``"post"`` to include the days after the start date.
+
+    Returns:
+        dict: The selected period's start and end dates, average, median,
+        maximum, and sum of average precipitation.
+
+    Raises:
+        ValueError: If ``x_days`` is not a positive integer, ``period`` is
+            invalid, or the expected number of rainfall days is unavailable.
+    """
     # validate the x_days is integer and greater than 0
     if not isinstance(x_days, int) or isinstance(x_days, bool) or x_days < 1:
         raise ValueError("x_days must be a positive integer.")
@@ -131,10 +150,29 @@ def calculate_rainfall_statistics(rainfall_df, x_days, start_date, period="prior
 # print(f"Sum: {rainfall_statistics['sum']}")
 
 def export_event_statistics_to_csv(rainfall_df, event_date="2020-04-17", output_path="outputs/event_rainfall_statistics.csv"):
+    """Export rainfall statistics around an event date to a CSV file.
+
+    Calculates statistics for one-, two-, and three-day prior and post-event
+    periods, then writes the results to ``output_path``.
+
+    Args:
+        rainfall_df (pandas.DataFrame): Rainfall data containing ``date`` and
+            ``average_precipitation`` columns.
+        event_date (str or datetime-like): Date used as the event reference.
+        output_path (str or pathlib.Path): Destination CSV file path.
+
+    Returns:
+        pathlib.Path: The path of the written CSV file.
+
+    Raises:
+        ValueError: If a requested rainfall period does not contain the
+            expected number of days.
+    """
 
     # a list to hold the rows of the CSV file
     rows = []
 
+    # a list to hold the period and days combinations to loop through all of them
     combinations = [
     ("prior", 1),
     ("prior", 2),
