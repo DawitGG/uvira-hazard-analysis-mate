@@ -150,6 +150,24 @@ def calculate_rainfall_statistics(rainfall_df, x_days, start_date, period="prior
 # print(f"Sum: {rainfall_statistics['sum']}")
 
 def export_event_statistics_to_csv(rainfall_df, event_date="2020-04-17", output_path="outputs/event_rainfall_statistics.csv"):
+    """Export rainfall statistics around an event date to a CSV file.
+
+    Calculates statistics for one-, two-, and three-day prior and post-event
+    periods, then writes the results to ``output_path``.
+
+    Args:
+        rainfall_df (pandas.DataFrame): Rainfall data containing ``date`` and
+            ``average_precipitation`` columns.
+        event_date (str or datetime-like): Date used as the event reference.
+        output_path (str or pathlib.Path): Destination CSV file path.
+
+    Returns:
+        pathlib.Path: The path of the written CSV file.
+
+    Raises:
+        ValueError: If a requested rainfall period does not contain the
+            expected number of days.
+    """
 
     # a list to hold the rows of the CSV file
     rows = []
