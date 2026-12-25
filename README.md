@@ -1,43 +1,47 @@
-# mate-uvira-hazard-analysis
-Team Mate: Environmental Programming, Assignment 6, Vrije Universiteit Brussel (2026-2027)
-Team Mate: Dawit, Andre, Lander, Brian
+# Uvira Hazard Analysis Mate
+
+Environmental Programming, Assignment 6, Vrije Universiteit Brussel (2026-2027).
+
+Team members: Dawit, Andre, Lander, and Brian.
 
 ## 1. Project overview
-This software analyses the landslide and flash flood event that hit Uvira
-(DR Congo) on 17-04-2020, using remote sensing data. It:
+This project analyses the landslide and flash flood event in Uvira (DR Congo)
+on 17-04-2020 using remote sensing data. It:
+
 - loads a natural hazard (NH) likelihood map, a slope map and a stream network map,
-- visualizes and exports the slope and stream network maps at 600 dpi,
-- builds a binary affected/non-affected map with a user-chosen threshold,
-- separates landslide from flash flood areas using slope and stream thresholds, then exports a 600 dpi map for each area,
-- plots spatially averaged daily rainfall as a time series,
-- computes X-day rainfall statistics (average, median, max, sum) before or after a chosen date, including the required 1-, 2- and 3-day periods around 17-04-2020,
-- exports the rainfall statistics to a CSV.
+- creates and exports a binary affected-area map,
+- separates landslide and flash flood areas and exports both maps,
+- plots daily spatially averaged rainfall,
+- calculates X-day rainfall statistics before or after a chosen date,
+- exports the 1-, 2-, and 3-day prior/post statistics to a CSV.
 
 ## 2. Repository structure
 ```
-├── DATA/                  # input data (not included / see section 4)
-├── src/                   # Python modules (io, hazard, rainfall, plotting, gui)
-|   └── io_utilis.py              # io
-|   └── hazard.py          # hazard
-|   └── rainfall.py        # rainfall
-|   └── plotting.py        # plotting
-|   └── gui.py             # gui
-├── notebooks/
-│   └── user_manual.ipynb  # tutorial, AI-use log, contributions, flow chart
-├── outputs/               # generated maps and CSV
-├── environment.yml        # conda environment
+├── data/                            # input rasters
+├── outputs/                         # generated maps and CSV
+├── src/
+│   ├── io_utilis.py                 # raster loading helpers
+│   ├── hazard_mapping.py            # tasks 3-5
+│   ├── rainfall_processing.py       # tasks 6-9
+│   ├── plotting.py                  # plotting helpers
+│   ├── gui.py                       # optional GUI
+│   └── natural_hazard_analysis.ipynb
 └── README.md
 ```
+
 ## 3. Installation
+
 ```bash
-git clone https://github.com/DawitGG/mate-uvira-hazard-analysis.git
-cd mate-uvira-hazard-analysis
-conda env create -f environment.yml
-conda activate <environment-name>
+git clone https://github.com/DawitGG/uvira-hazard-analysis-mate.git
+cd uvira-hazard-analysis-mate
+conda create --name uvira-env --channel conda-forge python=3.14 numpy pandas matplotlib rasterio scipy jupyter
+conda activate uvira-env
 ```
 
 ## 4. Data
-Place the data in a `DATA/` folder with this layout:
+
+Place the supplied data in a `data/` folder with this layout:
+
 - `Natural_hazard_image/`: NH likelihood map (0-1, 30 m)
 - `Rainfall_images/`: daily rainfall .tif files
 - `Land_surface_data/`: slope and stream network maps (30 m)
