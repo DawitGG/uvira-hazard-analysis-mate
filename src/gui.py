@@ -122,7 +122,7 @@ class HazardAnalysisGUI:
     # --- Hazard mapping (Tasks 1-2) ---
     def run_surface_maps(self):
         try:
-            land_dir = Path(self.data_dir.get()) / "Land_Surface_data" 
+            land_dir = Path(self.data_dir.get()) / "Land_surface_data"
             out_dir = Path(self.output_dir.get())
 
             slope_path = find_tif(land_dir, keyword="slope")
