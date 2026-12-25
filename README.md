@@ -34,7 +34,7 @@ on 17-04-2020 using remote sensing data. It:
 ```bash
 git clone https://github.com/DawitGG/uvira-hazard-analysis-mate.git
 cd uvira-hazard-analysis-mate
-conda create --name uvira-env --channel conda-forge python=3.14 numpy pandas matplotlib rasterio scipy jupyter
+conda env create -f environment.yml
 conda activate uvira-env
 ```
 
