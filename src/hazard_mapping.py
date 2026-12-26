@@ -5,7 +5,6 @@ Functions
 make_binary_map   turn the natural hazard (NH) likelihood map into a 0/1 map (task 3)
 count_area        count the pixels with a given value and convert them to km2
 classify_hazards  split the affected pixels into landslide and flash flood (task 4)
-plot_binary_map   draw a 0/1 map and save it as an image, 600 dpi by default (task 5)
 
 All 0/1 maps are float32 arrays: 1 = yes, 0 = no, NaN = no data.
 An integer array cannot store NaN, which is why float32 is used.
@@ -14,9 +13,6 @@ An integer array cannot store NaN, which is why float32 is used.
 from pathlib import Path
 
 import numpy as np
-import matplotlib.pyplot as plt
-from matplotlib.colors import ListedColormap
-from matplotlib.patches import Patch
 from scipy import ndimage
 
 

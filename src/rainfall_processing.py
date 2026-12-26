@@ -93,12 +93,12 @@ def calculate_rainfall_statistics(rainfall_df, x_days, start_date, period="prior
     if period == "prior":    
         end_date = start_date
         start_date = end_date - pd.Timedelta(days=x_days - 1)
-        print(f"start_date: {start_date}, end_date: {end_date}")
+        # print(f"start_date: {start_date}, end_date: {end_date}")
     # if the period is post don't include the selected date, the starting date becomes the next date
     elif period == "post":
         start_date = start_date + pd.Timedelta(days=1)
         end_date = start_date + pd.Timedelta(days=x_days - 1)
-        print(f"start_date: {start_date}, end_date: {end_date}")
+        # print(f"start_date: {start_date}, end_date: {end_date}")
     else:
         raise ValueError("period must be either 'prior' or 'post'")
 
